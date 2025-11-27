@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Language - Understanding CPU Instructions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4a6cf7;
+            --primary-dark: #3a5ce5;
+            --secondary: #f43f5e;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+        
+        .hero-content {
+            text-align: center;
+            color: white;
+            z-index: 1;
+            padding: 0 2rem;
+            max-width: 800px;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Sections */
+        section {
+            padding: 5rem 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .section-title p {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        /* Concepts Section */
+        .concepts {
+            background: var(--light);
+        }
+        
+        .concept-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .concept-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .concept-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .concept-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .concept-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .concept-card p {
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+        
+        .concept-details {
+            display: none;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .concept-details.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Demo Section */
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .demo-controls {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .demo-visualization {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .control-group input,
+        .control-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .slider {
+            flex: 1;
+            height: 5px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        /* Instruction Demo */
+        .instruction-demo {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-family: monospace;
+        }
+        
+        .instruction-row {
+            display: flex;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+        
+        .instruction-address {
+            width: 60px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .instruction-binary {
+            width: 160px;
+            margin-right: 1rem;
+            font-weight: 500;
+        }
+        
+        .instruction-assembly {
+            flex: 1;
+            color: var(--dark);
+        }
+        
+        .instruction-highlight {
+            background-color: rgba(74, 108, 247, 0.2);
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        
+        /* CPU Registers Visualization */
+        .cpu-registers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .register {
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .register-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+        
+        .register-value {
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+        
+        /* CPU Section */
+        .cpu-section {
+            margin-top: 2rem;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .cpu-image {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .cpu-image i {
+            font-size: 5rem;
+            color: var(--primary);
+        }
+        
+        .cpu-components {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .cpu-component {
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .cpu-component i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .cpu-component h4 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .cpu-component p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .demo-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .cpu-registers {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-microchip"></i>
+                Machine Language
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#concepts">Concepts</a></li>
+                <li><a href="#demo">Demo</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="particles" id="particles"></div>
+        <div class="hero-content">
+            <h1>Machine Language</h1>
+        </div>
+    </section>
+
+    <!-- Concepts Section -->
+    <section id="concepts" class="concepts">
+        <div class="container">
+            <div class="section-title">
+                <h2>Key Machine Language Concepts</h2>
+                <p>Click on each card to learn more about fundamental machine language concepts</p>
+            </div>
+            <div class="concept-cards">
+                <div class="concept-card" onclick="toggleConcept(this)">
+                    <i class="fas fa-microchip"></i>
+                    <h3>What is Machine Language?</h3>
+                    <p>The collection of instructions and encoding system recognized by CPUs</p>
+                    <div class="concept-details">
+                        <p>To apply the stored-program concept, CPUs are designed to recognize instructions encoded as bit patterns. This collection of instructions along with the encoding system is called the machine language. An instruction expressed in this language is called a machine-level instruction or, more commonly, a machine instruction.</p>
+                        <p>Machine language is the lowest-level programming language, consisting of binary code that can be directly executed by a computer's CPU.</p>
+                    </div>
+                </div>
+                <div class="concept-card" onclick="toggleConcept(this)">
+                    <i class="fas fa-layer-group"></i>
+                    <h3>Instruction Repertoire</h3>
+                    <p>The set of machine instructions that a CPU can decode and execute</p>
+                    <div class="concept-details">
+                        <p>The list of machine instructions that a typical CPU must be able to decode and execute is quite short. In fact, once a machine can perform certain elementary but well-chosen tasks, adding more features does not increase the machine's theoretical capabilities.</p>
+                        <p>Beyond a certain point, additional features may increase convenience but add nothing to the machine's fundamental capabilities.</p>
+                    </div>
+                </div>
+                <div class="concept-card" onclick="toggleConcept(this)">
+                    <i class="fas fa-cogs"></i>
+                    <h3>RISC vs CISC</h3>
+                    <p>Two competing philosophies of CPU architecture</p>
+                    <div class="concept-details">
+                        <p><strong>RISC (Reduced Instruction Set Computer):</strong> Designed to execute a minimal set of machine instructions. This approach leads to machines that are efficient, fast, and less expensive to manufacture.</p>
+                        <p><strong>CISC (Complex Instruction Set Computer):</strong> Designed with the ability to execute a large number of complex instructions, even though many are technically redundant. This approach better copes with the increasing complexities of modern software.</p>
+                    </div>
+                </div>
+                <div class="concept-card" onclick="toggleConcept(this)">
+                    <i class="fas fa-exchange-alt"></i>
+                    <h3>Data Transfer Instructions</h3>
+                    <p>Instructions that request the movement of data from one location to another</p>
+                    <div class="concept-details">
+                        <p>Data transfer instructions move data between memory locations, registers, and I/O devices. Despite the name "transfer," these operations typically copy data rather than moving it, leaving the original intact.</p>
+                        <p>Special terms are used when referring to transfers between CPU and main memory: LOAD (fill a register with contents from memory) and STORE (transfer register contents to memory).</p>
+                    </div>
+                </div>
+                <div class="concept-card" onclick="toggleConcept(this)">
+                    <i class="fas fa-calculator"></i>
+                    <h3>Arithmetic/Logic Instructions</h3>
+                    <p>Instructions that tell the control unit to request activities within the ALU</p>
+                    <div class="concept-details">
+                        <p>Arithmetic/logic instructions include basic arithmetic operations (add, subtract, multiply, divide) as well as Boolean operations (AND, OR, XOR) and bit manipulation operations.</p>
+                        <p>Another important group includes SHIFT and ROTATE operations, which move bits within registers to the right or left. In SHIFT operations, bits that fall off the end are discarded, while in ROTATE operations they wrap around to the other end.</p>
+                    </div>
+                </div>
+                <div class="concept-card" onclick="toggleConcept(this)">
+                    <i class="fas fa-code-branch"></i>
+                    <h3>Control Instructions</h3>
+                    <p>Instructions that direct the execution flow of a program</p>
+                    <div class="concept-details">
+                        <p>Control instructions direct the execution of the program rather than manipulating data. The most important control instructions are JUMP (or BRANCH) instructions, which direct the CPU to execute an instruction other than the next one in sequence.</p>
+                        <p>Jumps come in two varieties: unconditional jumps (always taken) and conditional jumps (taken only if a certain condition is met).</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CPU Section -->
+            <div class="cpu-section">
+                <div class="cpu-image">
+                    <i class="fas fa-microchip"></i>
+                    <h2>The Central Processing Unit (CPU)</h2>
+                    <p>The CPU is the primary component of a computer that performs most of the processing inside the machine. It interprets and executes instructions from machine language programs.</p>
+                </div>
+                
+                <div class="cpu-components">
+                    <div class="cpu-component">
+                        <i class="fas fa-memory"></i>
+                        <h4>Control Unit</h4>
+                        <p>Directs the flow of data within the CPU and coordinates all computer activities</p>
+                    </div>
+                    <div class="cpu-component">
+                        <i class="fas fa-calculator"></i>
+                        <h4>Arithmetic Logic Unit (ALU)</h4>
+                        <p>Performs mathematical calculations and logical operations</p>
+                    </div>
+                    <div class="cpu-component">
+                        <i class="fas fa-server"></i>
+                        <h4>Registers</h4>
+                        <p>Small, fast storage locations within the CPU for temporary data</p>
+                    </div>
+                    <div class="cpu-component">
+                        <i class="fas fa-exchange-alt"></i>
+                        <h4>Cache Memory</h4>
+                        <p>High-speed memory that stores frequently accessed data</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo">
+        <div class="container">
+            <div class="section-title">
+                <h2>Interactive Machine Instruction Demo</h2>
+                <p>Explore how machine instructions work by executing a simple program step by step</p>
+            </div>
+            <div class="demo-container">
+                <div class="demo-controls">
+                    <h3>Program Instructions</h3>
+                    <div class="instruction-demo">
+                        <div class="instruction-row">
+                            <div class="instruction-address">00:</div>
+                            <div class="instruction-binary">0001 0100 1010</div>
+                            <div class="instruction-assembly">LOAD R1, [10]</div>
+                        </div>
+                        <div class="instruction-row">
+                            <div class="instruction-address">01:</div>
+                            <div class="instruction-binary">0001 0101 1011</div>
+                            <div class="instruction-assembly">LOAD R2, [11]</div>
+                        </div>
+                        <div class="instruction-row">
+                            <div class="instruction-address">02:</div>
+                            <div class="instruction-binary">0010 0101 0100</div>
+                            <div class="instruction-assembly">CMP R2, 0</div>
+                        </div>
+                        <div class="instruction-row">
+                            <div class="instruction-address">03:</div>
+                            <div class="instruction-binary">0101 0000 0110</div>
+                            <div class="instruction-assembly">JE 6</div>
+                        </div>
+                        <div class="instruction-row">
+                            <div class="instruction-address">04:</div>
+                            <div class="instruction-binary">0011 0100 0101 0110</div>
+                            <div class="instruction-assembly">DIV R3, R1, R2</div>
+                        </div>
+                        <div class="instruction-row">
+                            <div class="instruction-address">05:</div>
+                            <div class="instruction-binary">0010 0110 1100</div>
+                            <div class="instruction-assembly">STORE [12], R3</div>
+                        </div>
+                        <div class="instruction-row">
+                            <div class="instruction-address">06:</div>
+                            <div class="instruction-binary">0111 0000 0000</div>
+                            <div class="instruction-assembly">HALT</div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="memoryValue1">Memory Location [10] (Dividend)</label>
+                        <div class="slider-container">
+                            <input type="range" id="memoryValue1" class="slider" min="1" max="100" value="20">
+                            <span class="slider-value" id="memoryValue1Display">20</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="memoryValue2">Memory Location [11] (Divisor)</label>
+                        <div class="slider-container">
+                            <input type="range" id="memoryValue2" class="slider" min="1" max="20" value="5">
+                            <span class="slider-value" id="memoryValue2Display">5</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="executeStep()">Execute Next Step</button>
+                    <button class="btn btn-secondary" onclick="resetProgram()">Reset Program</button>
+                </div>
+                <div class="demo-visualization">
+                    <h3>CPU State</h3>
+                    <div class="cpu-registers">
+                        <div class="register">
+                            <div class="register-name">Program Counter (PC)</div>
+                            <div class="register-value" id="pcValue">00</div>
+                        </div>
+                        <div class="register">
+                            <div class="register-name">Instruction Register (IR)</div>
+                            <div class="register-value" id="irValue">0001 0100 1010</div>
+                        </div>
+                        <div class="register">
+                            <div class="register-name">Register R1</div>
+                            <div class="register-value" id="r1Value">0</div>
+                        </div>
+                        <div class="register">
+                            <div class="register-name">Register R2</div>
+                            <div class="register-value" id="r2Value">0</div>
+                        </div>
+                        <div class="register">
+                            <div class="register-name">Register R3</div>
+                            <div class="register-value" id="r3Value">0</div>
+                        </div>
+                        <div class="register">
+                            <div class="register-name">Zero Flag (ZF)</div>
+                            <div class="register-value" id="zfValue">0</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 2rem;">Memory State</h3>
+                    <div class="instruction-demo" style="margin-top: 1rem;">
+                        <div class="instruction-row">
+                            <div class="instruction-address">[10]:</div>
+                            <div class="instruction-binary" id="mem10">0001 0100</div>
+                            <div class="instruction-assembly" id="mem10Dec">20</div>
+                        </div>
+                        <div class="instruction-row">
+                            <div class="instruction-address">[11]:</div>
+                            <div class="instruction-binary" id="mem11">0000 0101</div>
+                            <div class="instruction-assembly" id="mem11Dec">5</div>
+                        </div>
+                        <div class="instruction-row">
+                            <div class="instruction-address">[12]:</div>
+                            <div class="instruction-binary" id="mem12">0000 0000</div>
+                            <div class="instruction-assembly" id="mem12Dec">0</div>
+                        </div>
+                    </div>
+                    
+                    <div id="executionLog" style="margin-top: 1.5rem; padding: 1rem; background-color: #f1f5f9; border-radius: 8px; height: 150px; overflow-y: auto;">
+                        <p style="color: var(--gray); font-style: italic;">Execution log will appear here...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Generate particles for hero section
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+        
+        // Toggle concept details
+        function toggleConcept(card) {
+            const details = card.querySelector('.concept-details');
+            const allDetails = document.querySelectorAll('.concept-details');
+            
+            // Close all other details
+            allDetails.forEach(detail => {
+                if (detail !== details) {
+                    detail.classList.remove('active');
+                }
+            });
+            
+            // Toggle current details
+            details.classList.toggle('active');
+        }
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 70,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Machine Instruction Demo
+        let pc = 0; // Program Counter
+        let ir = "0001 0100 1010"; // Instruction Register
+        let r1 = 0, r2 = 0, r3 = 0; // Registers
+        let zf = 0; // Zero Flag
+        let mem10 = 20, mem11 = 5, mem12 = 0; // Memory locations
+        let isHalted = false;
+        
+        // Instructions in binary format
+        const instructions = [
+            "0001 0100 1010", // LOAD R1, [10]
+            "0001 0101 1011", // LOAD R2, [11]
+            "0010 0101 0100", // CMP R2, 0
+            "0101 0000 0110", // JE 6
+            "0011 0100 0101 0110", // DIV R3, R1, R2
+            "0010 0110 1100", // STORE [12], R3
+            "0111 0000 0000"  // HALT
+        ];
+        
+        // Initialize demo
+        function initDemo() {
+            updateDisplay();
+            updateMemoryDisplay();
+        }
+        
+        // Update display
+        function updateDisplay() {
+            document.getElementById('pcValue').textContent = pc.toString().padStart(2, '0');
+            document.getElementById('irValue').textContent = ir;
+            document.getElementById('r1Value').textContent = r1;
+            document.getElementById('r2Value').textContent = r2;
+            document.getElementById('r3Value').textContent = r3;
+            document.getElementById('zfValue').textContent = zf;
+            
+            // Highlight current instruction
+            const instructionRows = document.querySelectorAll('.instruction-row');
+            instructionRows.forEach((row, index) => {
+                if (index === pc && !isHalted) {
+                    row.classList.add('instruction-highlight');
+                } else {
+                    row.classList.remove('instruction-highlight');
+                }
+            });
+        }
+        
+        // Update memory display
+        function updateMemoryDisplay() {
+            document.getElementById('mem10').textContent = decimalToBinary(mem10);
+            document.getElementById('mem10Dec').textContent = mem10;
+            document.getElementById('mem11').textContent = decimalToBinary(mem11);
+            document.getElementById('mem11Dec').textContent = mem11;
+            document.getElementById('mem12').textContent = decimalToBinary(mem12);
+            document.getElementById('mem12Dec').textContent = mem12;
+        }
+        
+        // Convert decimal to binary
+        function decimalToBinary(decimal) {
+            return decimal.toString(2).padStart(8, '0').replace(/(.{4})/g, '$1 ').trim();
+        }
+        
+        // Add log entry
+        function addLog(message) {
+            const log = document.getElementById('executionLog');
+            const entry = document.createElement('p');
+            entry.textContent = `Step ${pc}: ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        // Execute next instruction
+        function executeStep() {
+            if (isHalted) {
+                addLog("Program is halted. Reset to run again.");
+                return;
+            }
+            
+            // Fetch instruction
+            ir = instructions[pc];
+            updateDisplay();
+            
+            // Decode and execute instruction
+            switch (pc) {
+                case 0: // LOAD R1, [10]
+                    r1 = mem10;
+                    addLog(`Loaded value ${r1} from memory location [10] into register R1`);
+                    break;
+                case 1: // LOAD R2, [11]
+                    r2 = mem11;
+                    addLog(`Loaded value ${r2} from memory location [11] into register R2`);
+                    break;
+                case 2: // CMP R2, 0
+                    zf = (r2 === 0) ? 1 : 0;
+                    addLog(`Compared R2 (${r2}) with 0. Zero flag set to ${zf}`);
+                    break;
+                case 3: // JE 6 (Jump if Equal)
+                    if (zf === 1) {
+                        pc = 5; // Jump to instruction 6 (index 5)
+                        addLog(`Zero flag is 1, jumping to instruction 6`);
+                    } else {
+                        addLog(`Zero flag is 0, continuing to next instruction`);
+                    }
+                    break;
+                case 4: // DIV R3, R1, R2
+                    if (r2 !== 0) {
+                        r3 = Math.floor(r1 / r2);
+                        addLog(`Divided R1 (${r1}) by R2 (${r2}), result ${r3} stored in R3`);
+                    } else {
+                        addLog(`Error: Division by zero attempted`);
+                        isHalted = true;
+                    }
+                    break;
+                case 5: // STORE [12], R3
+                    mem12 = r3;
+                    updateMemoryDisplay();
+                    addLog(`Stored value ${r3} from register R3 into memory location [12]`);
+                    break;
+                case 6: // HALT
+                    isHalted = true;
+                    addLog("Program halted");
+                    break;
+            }
+            
+            // Increment program counter if not jumped
+            if (pc < 6 && pc !== 3) {
+                pc++;
+            } else if (pc === 3) {
+                // Already handled in the jump instruction
+                pc++;
+            }
+            
+            updateDisplay();
+        }
+        
+        // Reset program
+        function resetProgram() {
+            pc = 0;
+            ir = instructions[0];
+            r1 = 0;
+            r2 = 0;
+            r3 = 0;
+            zf = 0;
+            isHalted = false;
+            
+            // Reset memory values
+            mem10 = parseInt(document.getElementById('memoryValue1').value);
+            mem11 = parseInt(document.getElementById('memoryValue2').value);
+            mem12 = 0;
+            
+            // Clear log
+            const log = document.getElementById('executionLog');
+            log.innerHTML = '<p style="color: var(--gray); font-style: italic;">Execution log will appear here...</p>';
+            
+            updateDisplay();
+            updateMemoryDisplay();
+        }
+        
+        // Update memory values when sliders change
+        document.getElementById('memoryValue1').addEventListener('input', function() {
+            mem10 = parseInt(this.value);
+            document.getElementById('memoryValue1Display').textContent = this.value;
+            updateMemoryDisplay();
+        });
+        
+        document.getElementById('memoryValue2').addEventListener('input', function() {
+            mem11 = parseInt(this.value);
+            document.getElementById('memoryValue2Display').textContent = this.value;
+            updateMemoryDisplay();
+        });
+        
+        // Initialize demo when page loads
+        window.addEventListener('load', initDemo);
+    </script>
+</body>
+</html>
